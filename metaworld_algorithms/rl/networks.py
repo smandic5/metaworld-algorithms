@@ -301,7 +301,7 @@ class EnsembleMDContinuousActionPolicy(nn.Module):
             split_rngs={"params": True, "dropout": True},
             in_axes=0,
             out_axes=0,
-            axis_size=self.num,
+            axis_size=x.shape[0],
         )
         mean, std = ensemble(name="ensemble")(x)
 

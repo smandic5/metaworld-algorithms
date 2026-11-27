@@ -57,11 +57,15 @@ class MetaSampler(ABC):
         self._envs_by_class: dict[str, list[gym.Env]] = (
             self._create_training_envs(benchmark)
         )
+        self.classes: list[str] = list(self._envs_by_class.keys())
+        self.num_env_classes: int = len(self._envs_by_class.keys())
 
         # Tracks the next task to select for each environment class.
         self._next_task_index_by_class = {
             class_name: 0 for class_name in self._envs_by_class
         }
+
+        self.selected_classes: None | list[str] = None
 
     def _make_env(
         self,
@@ -128,16 +132,16 @@ class MetaSampler(ABC):
         Task selection wraps around when all tasks of a class have
         been selected.
         """
-        selected_classes = self._select_training_envs()
+        self.selected_classes = self._select_training_envs()
 
-        assert len(selected_classes) == self.meta_batch_size, (
-            f"_select_training_envs returned {len(selected_classes)} "
+        assert len(self.selected_classes) == self.meta_batch_size, (
+            f"_select_training_envs returned {len(self.selected_classes)} "
             f"classes, but {self.meta_batch_size} were requested."
         )
 
         selected_envs = []
 
-        for class_name in selected_classes:
+        for class_name in self.selected_classes:
             available_envs = self._envs_by_class[class_name]
 
             assert available_envs, (
@@ -164,9 +168,11 @@ class MetaSampler(ABC):
             for i in range(self.meta_batch_size)
         ]
 
+    @abstractmethod
     def feedback(
         self,
         train_state: TrainState,
         observations: np.ndarray,
     ) -> None:
-        params = self.extract_ensemble_params(train_state.params)
+        """Update the selector state."""
+        raise NotImplementedError

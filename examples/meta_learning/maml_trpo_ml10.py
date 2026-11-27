@@ -16,7 +16,8 @@ from metaworld_algorithms.config.utils import Activation, Initializer, StdType
 from metaworld_algorithms.envs import MetaworldMetaLearningConfig
 from metaworld_algorithms.rl.algorithms import MAMLTRPOConfig
 from metaworld_algorithms.run import Run
-from metaworld_algorithms.sampling import UniformSampler
+from metaworld_algorithms.sampling import ActionSimilaritySampler
+from metaworld_algorithms.sampling import DistributionType, SamplingType
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,12 @@ def main() -> None:
             total_steps=int(2_000_000 * num_tasks),
             evaluation_frequency=args.evaluation_frequency,
         ),
-        task_sampler=UniformSampler(metaworld.ML10(args.seed), seed=args.seed),
+        task_sampler=ActionSimilaritySampler(
+            metaworld.ML10(args.seed),
+            seed=args.seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.DISSIMILARITY,
+        ),
         checkpoint=True,
         resume=args.resume,
     )

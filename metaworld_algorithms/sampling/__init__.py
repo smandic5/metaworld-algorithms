@@ -1,4 +1,5 @@
 from .meta_sampler import MetaSampler
-from .uniform_sampler import UniformSampler
+from .action_similarity import ActionSimilaritySampler
+from .distribution_sampler import DistributionType, SamplingType
 
-__all__ = ["MetaSampler", "UniformSampler"]
+__all__ = ["MetaSampler", "ActionSimilaritySampler"]
