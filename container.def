@@ -1,0 +1,25 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+%files
+    pyproject.toml /opt/project/
+    uv.lock /opt/project/
+    README.md /opt/project/
+    metaworld_algorithms /opt/project/metaworld_algorithms
+    examples /opt/project/examples
+
+%post
+    python -m pip install --no-cache-dir uv
+    apt-get update
+    apt-get install -y --no-install-recommends git
+    rm -rf /var/lib/apt/lists/*
+    rm -rf /opt/project/.venv
+    cd /opt/project
+    uv sync --locked --all-groups --extra cuda13 --no-editable
+
+%environment
+    export VIRTUAL_ENV=/opt/project/.venv
+    export PATH="/opt/project/.venv/bin:$PATH"
+
+%runscript
+    exec "$@"
