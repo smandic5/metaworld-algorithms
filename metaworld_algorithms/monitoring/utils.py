@@ -5,11 +5,19 @@ import flax.struct
 import flax.traverse_util
 import jax.numpy as jnp
 import numpy.typing as npt
-import wandb
+from tensorboardX import SummaryWriter
 from jaxtyping import Array, Float, PyTree
 
 if TYPE_CHECKING:
     from metaworld_algorithms.types import LogDict
+
+
+_writer: SummaryWriter | None = None
+
+
+def init_logger(log_dir: str) -> None:
+    global _writer
+    _writer = SummaryWriter(log_dir)
 
 
 class Histogram(flax.struct.PyTreeNode):
@@ -19,10 +27,51 @@ class Histogram(flax.struct.PyTreeNode):
 
 
 def log(logs: dict, step: int) -> None:
+    if _writer is None:
+        return
+
     for key, value in logs.items():
         if isinstance(value, Histogram):
-            logs[key] = wandb.Histogram(value.data, np_histogram=value.np_histogram)  # pyright: ignore[reportArgumentType]
-    wandb.log(logs, step=step)
+            if value.data is not None:
+                _writer.add_histogram(key, np.asarray(value.data), step)
+
+            elif value.np_histogram is not None:
+                counts, edges = value.np_histogram
+                counts = np.asarray(counts)
+                edges = np.asarray(edges)
+
+                # Approximate distribution statistics from bin centers.
+                centers = (edges[:-1] + edges[1:]) / 2
+                num = counts.sum()
+
+                if num > 0:
+                    _writer.add_histogram_raw(
+                        key,
+                        min=float(edges[0]),
+                        max=float(edges[-1]),
+                        num=int(num),
+                        sum=float(np.sum(counts * centers)),
+                        sum_squares=float(np.sum(counts * centers**2)),
+                        bucket_limits=edges[1:].tolist(),
+                        bucket_counts=counts.tolist(),
+                        global_step=step,
+                    )
+
+        else:
+            _writer.add_scalar(
+                key,
+                float(np.asarray(value)),
+                step,
+            )
+
+    _writer.flush()
+
+
+def close_logger() -> None:
+    global _writer
+    if _writer is not None:
+        _writer.close()
+        _writer = None
 
 
 def get_logs(
