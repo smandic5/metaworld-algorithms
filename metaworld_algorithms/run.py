@@ -9,7 +9,6 @@ from dataclasses import dataclass, replace
 import jax
 import numpy as np
 import orbax.checkpoint as ocp
-import wandb
 
 from metaworld_algorithms.checkpoint import (
     Checkpoint,
@@ -56,8 +55,7 @@ class Run:
     recording: RecordingConfig = RecordingConfig(enabled=False)
 
     def __post_init__(self) -> None:
-        self._wandb_enabled = False
-        self._wandb_run_id: str | None = None
+        self._track = False
         self._timestamp = str(int(time.time()))
         if (
             self.recording.enabled
@@ -97,26 +95,12 @@ class Run:
         else:
             return None
 
-    def enable_logging(self, **wandb_kwargs) -> None:
-        self._wandb_enabled = True
+    def enable_logging(self, **_kwargs) -> None:
+        from metaworld_algorithms.monitoring.utils import init_logger
 
-        latest_ckpt_metadata = self._get_latest_checkpoint_metadata()
-        if latest_ckpt_metadata is not None and self.resume:
-            existing_run_timestamp = latest_ckpt_metadata.get("timestamp")
-            if not existing_run_timestamp:
-                print(
-                    "WARNING: Resume is on, a checkpoint was found, but there's no timestamp in the checkpoint."
-                )
-                run_id = f"{self.run_name}_{self.seed}"
-            else:
-                run_id = f"{existing_run_timestamp}_{self.run_name}_{self.seed}"
-        else:
-            run_id = f"{self._timestamp}_{self.run_name}_{self.seed}"
-
-        self._wandb_run_id = run_id
-        wandb.init(
-            dir=str(self._get_data_dir()), id=run_id, name=self.run_name, **wandb_kwargs
-        )
+        log_dir = self._get_data_dir() / "tensorboard"
+        init_logger(str(log_dir))
+        self._track = True
 
     def start(self) -> None:
         if jax.device_count("gpu") < 1 and jax.device_count("tpu") < 1:
@@ -191,8 +175,9 @@ class Run:
                 print(f"Loaded checkpoint at step {checkpoint_metadata['step']}")
 
         # Track number of params
-        if self._wandb_enabled:
-            wandb.config.update(algorithm.get_num_params())
+        if self._track:
+            # wandb.config.update(algorithm.get_num_params())
+            pass
 
         recording = self._get_recording_config()
 
@@ -203,7 +188,7 @@ class Run:
             env_config=self.env,
             run_timestamp=self._timestamp,
             seed=self.seed,
-            track=self._wandb_enabled,
+            track=self._track,
             checkpoint_manager=checkpoint_manager,
             checkpoint_metadata=checkpoint_metadata,
             buffer_checkpoint=buffer_checkpoint,
@@ -248,7 +233,7 @@ class Run:
                     0,
                     recording,
                     is_final=True,
-                    log_to_wandb=self._wandb_enabled,
+                    log_to_wandb=False,
                 )
                 if final_videos:
                     print(f"Recorded {len(final_videos)} final video(s)")
@@ -275,7 +260,8 @@ class Run:
             checkpoint_manager.wait_until_finished()
 
             # Log final model checkpoint
-            if self._wandb_enabled:
+            if self._track:
+                """
                 assert wandb.run is not None
                 wandb.log(final_metrics, step=self.training_config.total_steps + 1)
                 final_ckpt_artifact = wandb.Artifact(
@@ -298,8 +284,11 @@ class Run:
                 )
                 best_ckpt_artifact.add_dir(str(best_ckpt_dir))
                 wandb.log_artifact(best_ckpt_artifact)
+                """
+                pass
 
             checkpoint_manager.close()
 
-        if self._wandb_enabled:
-            wandb.finish()
+        if self._track:
+            from metaworld_algorithms.monitoring.utils import close_logger
+            close_logger()

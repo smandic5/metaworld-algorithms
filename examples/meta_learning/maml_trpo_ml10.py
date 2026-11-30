@@ -24,8 +24,6 @@ from metaworld_algorithms.sampling import DistributionType, SamplingType
 class Args:
     seed: int = 1
     track: bool = False
-    wandb_project: str | None = None
-    wandb_entity: str | None = None
     data_dir: Path = Path("./run_results")
     resume: bool = False
     evaluation_frequency: int = 1_000_000
@@ -83,13 +81,8 @@ def main() -> None:
     )
 
     if args.track:
-        assert args.wandb_project is not None and args.wandb_entity is not None
-        run.enable_logging(
-            project=args.wandb_project,
-            entity=args.wandb_entity,
-            config=run,
-            resume="allow",
-        )
+        print("LOGGING ENABLED")
+        run.enable_logging()
 
     run.start()
 
