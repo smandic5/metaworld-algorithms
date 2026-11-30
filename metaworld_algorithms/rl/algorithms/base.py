@@ -206,7 +206,7 @@ class GradientBasedMetaLearningAlgorithm(
             print(f"Iteration {_iter}, Global num of steps {global_step}")
 
             if task_sampler is not None:
-                envs = task_sampler.sample()
+                envs = task_sampler.sample(_iter)
             else:
                 envs.call("sample_tasks")
             self = self.init_ensemble_networks()

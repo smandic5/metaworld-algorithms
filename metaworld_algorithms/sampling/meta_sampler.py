@@ -120,11 +120,11 @@ class MetaSampler(ABC):
         return dict(envs_by_class)
 
     @abstractmethod
-    def _select_training_envs(self) -> list[str]:
+    def _select_training_envs(self, iteration: int) -> list[str]:
         """Select environment classes for the next training batch."""
         raise NotImplementedError
 
-    def sample(self) -> gym.vector.SyncVectorEnv:
+    def sample(self, iteration: int) -> gym.vector.SyncVectorEnv:
         """Sample a batch of training environments.
 
         Environment classes are selected by `_select_training_envs`.
@@ -132,7 +132,7 @@ class MetaSampler(ABC):
         Task selection wraps around when all tasks of a class have
         been selected.
         """
-        self.selected_classes = self._select_training_envs()
+        self.selected_classes = self._select_training_envs(iteration)
 
         assert len(self.selected_classes) == self.meta_batch_size, (
             f"_select_training_envs returned {len(self.selected_classes)} "

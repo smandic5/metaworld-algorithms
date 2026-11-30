@@ -4,6 +4,7 @@ from metaworld import Benchmark
 import numpy as np
 import jax
 
+from metaworld_algorithms.monitoring.utils import log_distribution
 from metaworld_algorithms.rl.algorithms.utils import TrainState
 
 from .meta_sampler import MetaSampler
@@ -67,7 +68,7 @@ class DistributionSampler(MetaSampler, ABC):
 
         return samples
     
-    def _select_training_envs(self) -> list[str]:
+    def _select_training_envs(self, iteration: int) -> list[str]:
         """Randomly pick a tasks to train on with equal probability"""
         classes = list(self._envs_by_class.keys())
         if self._sampling_type == SamplingType.RANDOM:
@@ -79,7 +80,7 @@ class DistributionSampler(MetaSampler, ABC):
             )
         else:
             dist = self._get_distribution_from_matrix()
-            print(dist)
+            log_distribution("task_distribution", dist, iteration)
             sampled = self._sample_distribution(dist)
             sampled += + self._task_counter
             sampled %= self.meta_batch_size

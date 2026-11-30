@@ -26,6 +26,17 @@ class Histogram(flax.struct.PyTreeNode):
     np_histogram: tuple | None = None
 
 
+def log_distribution(name: str, distribution: np.ndarray, step: int):
+    if _writer is None:
+        return
+    for i, probability in enumerate(distribution):
+        _writer.add_scalar(
+            f"{name}/task_{i}",
+            float(probability),
+            step
+        )
+
+
 def log(logs: dict, step: int) -> None:
     if _writer is None:
         return
