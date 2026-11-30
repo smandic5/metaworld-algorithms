@@ -17,6 +17,7 @@ dependencies = [
     "scipy>=1.15.2",
     "jax[cuda13]==0.10.1",
     "tensorboardx>=2.6.5",
+    "tensorboard>=2.21.0",
 ]
 
 [project.optional-dependencies]
