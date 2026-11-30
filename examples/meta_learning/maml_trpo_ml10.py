@@ -16,7 +16,7 @@ from metaworld_algorithms.config.utils import Activation, Initializer, StdType
 from metaworld_algorithms.envs import MetaworldMetaLearningConfig
 from metaworld_algorithms.rl.algorithms import MAMLTRPOConfig
 from metaworld_algorithms.run import Run
-from metaworld_algorithms.sampling import ActionSimilaritySampler
+from metaworld_algorithms.sampling import ActionSimilaritySampler, UniformSampler
 from metaworld_algorithms.sampling import DistributionType, SamplingType
 
 
@@ -27,6 +27,7 @@ class Args:
     data_dir: Path = Path("./run_results")
     resume: bool = False
     evaluation_frequency: int = 1_000_000
+    index: int | None = None
 
 
 def main() -> None:
@@ -35,9 +36,25 @@ def main() -> None:
     meta_batch_size = 20
     num_tasks = 10
 
+    seed = args.index % 5 if args.index is not None else args.seed
+    if args.index is None or args.index < 5:
+        task_sampler=ActionSimilaritySampler(
+            metaworld.ML10(seed),
+            seed=seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.DISSIMILARITY,
+        )
+    else:
+        task_sampler=UniformSampler(
+            metaworld.ML10(seed),
+            seed=seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.DISSIMILARITY,
+        )
+
     run = Run(
-        run_name="ml10_mamltrpo",
-        seed=args.seed,
+        run_name=f"ml10_mamltrpo_{task_sampler.__class__.__name__}",
+        seed=seed,
         data_dir=args.data_dir,
         env=MetaworldMetaLearningConfig(
             env_id="ML10",
@@ -70,18 +87,12 @@ def main() -> None:
             total_steps=int(2_000_000 * num_tasks),
             evaluation_frequency=args.evaluation_frequency,
         ),
-        task_sampler=ActionSimilaritySampler(
-            metaworld.ML10(args.seed),
-            seed=args.seed,
-            sampling_type=SamplingType.SEQUENTIAL,
-            distribution_type=DistributionType.DISSIMILARITY,
-        ),
+        task_sampler=task_sampler,
         checkpoint=True,
         resume=args.resume,
     )
 
     if args.track:
-        print("LOGGING ENABLED")
         run.enable_logging()
 
     run.start()
