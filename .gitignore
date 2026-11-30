@@ -181,3 +181,4 @@ flake.nix
 flake.lock
 
 run_results/
+.vscode/settings.json
