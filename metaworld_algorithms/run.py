@@ -97,7 +97,7 @@ class Run:
         else:
             return None
 
-    def enable_wandb(self, **wandb_kwargs) -> None:
+    def enable_logging(self, **wandb_kwargs) -> None:
         self._wandb_enabled = True
 
         latest_ckpt_metadata = self._get_latest_checkpoint_metadata()

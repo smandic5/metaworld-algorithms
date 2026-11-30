@@ -96,7 +96,7 @@ def main() -> None:
 
     if args.track:
         assert args.wandb_project is not None and args.wandb_entity is not None
-        run.enable_wandb(
+        run.enable_logging(
             project=args.wandb_project,
             entity=args.wandb_entity,
             config=run,
