@@ -1,0 +1,16 @@
+#!/bin/bash 
+#SBATCH --job-name=meta-sampling 
+#SBATCH --partition=gpu_ampere
+#SBATCH --account=smandic
+#SBATCH --mail-type=BEGIN,END,FAIL 
+#SBATCH --mail-user=svma01@dfki.de 
+#SBATCH --time=0-12:00:00 
+#SBATCH -N 1 
+#SBATCH --mem=16G 
+#SBATCH --cpus-per-task=8 
+#SBATCH --gres=gpu:1 
+#SBATCH -D /mnt/beegfs/home/smandic/metaworld-algorithms
+#SBATCH --array=0-25
+ 
+singularity exec --home /mnt/beegfs/home/smandic/metaworld-algorithms --nv /mnt/beegfs/public/images/example.sif \ 
+    uv run python -m examples.meta_learning.maml_trpo_ml10 --index=$SLURM_ARRAY_TASK_ID --track
