@@ -76,8 +76,10 @@ def main() -> None:
     else:
         raise Exception(f"Unexpected argument index: {args.index}")
 
+    run_name = f"ml10_mamltrpo_{task_sampler.__class__.__name__}"
+    print(f"Running expariment: {run_name} with seed: {seed}.")
     run = Run(
-        run_name=f"ml10_mamltrpo_{task_sampler.__class__.__name__}",
+        run_name=run_name,
         seed=seed,
         data_dir=args.data_dir,
         env=MetaworldMetaLearningConfig(
@@ -119,6 +121,7 @@ def main() -> None:
     if args.track:
         run.enable_logging()
 
+    print("Starting Run.")
     run.start()
 
 
