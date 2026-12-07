@@ -16,7 +16,7 @@ from metaworld_algorithms.config.utils import Activation, Initializer, StdType
 from metaworld_algorithms.envs import MetaworldMetaLearningConfig
 from metaworld_algorithms.rl.algorithms import MAMLTRPOConfig
 from metaworld_algorithms.run import Run
-from metaworld_algorithms.sampling import ActionSimilaritySampler, UniformSampler
+from metaworld_algorithms.sampling import ActionSimilaritySampler, UniformSampler, ParameterSimilaritySampler
 from metaworld_algorithms.sampling import DistributionType, SamplingType
 
 
@@ -37,20 +37,44 @@ def main() -> None:
     num_tasks = 10
 
     seed = args.index % 5 if args.index is not None else args.seed
-    if args.index is None or args.index < 5:
+    selector = args.index // 5 if args.index is not None else 0
+    if selector == 0:
+        task_sampler=ParameterSimilaritySampler(
+            metaworld.ML10(seed),
+            seed=seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.DISSIMILARITY,
+        )
+    elif selector == 1:
+        task_sampler=ParameterSimilaritySampler(
+            metaworld.ML10(seed),
+            seed=seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.SIMILARITY,
+        )
+    elif selector == 2:
         task_sampler=ActionSimilaritySampler(
             metaworld.ML10(seed),
             seed=seed,
             sampling_type=SamplingType.SEQUENTIAL,
             distribution_type=DistributionType.DISSIMILARITY,
         )
-    else:
+    elif selector == 3:
+        task_sampler=ActionSimilaritySampler(
+            metaworld.ML10(seed),
+            seed=seed,
+            sampling_type=SamplingType.SEQUENTIAL,
+            distribution_type=DistributionType.SIMILARITY,
+        )
+    elif selector == 4:
         task_sampler=UniformSampler(
             metaworld.ML10(seed),
             seed=seed,
             sampling_type=SamplingType.SEQUENTIAL,
             distribution_type=DistributionType.DISSIMILARITY,
         )
+    else:
+        raise Exception(f"Unexpected argument index: {args.index}")
 
     run = Run(
         run_name=f"ml10_mamltrpo_{task_sampler.__class__.__name__}",
