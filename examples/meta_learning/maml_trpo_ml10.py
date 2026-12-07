@@ -76,7 +76,8 @@ def main() -> None:
     else:
         raise Exception(f"Unexpected argument index: {args.index}")
 
-    run_name = f"ml10_mamltrpo_{task_sampler.__class__.__name__}"
+    sim_name = f" {task_sampler._distribution_type}" if not isinstance(task_sampler, UniformSampler) else ""
+    run_name = f"ml10_mamltrpo_{task_sampler.__class__.__name__}{sim_name}"
     print(f"Running expariment: {run_name} with seed: {seed}.")
     run = Run(
         run_name=run_name,
