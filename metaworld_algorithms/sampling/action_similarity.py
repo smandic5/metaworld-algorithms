@@ -1,5 +1,3 @@
-from typing import Any
-
 from metaworld import Benchmark
 import numpy as np
 import jax
@@ -116,8 +114,8 @@ class ActionSimilaritySampler(DistributionSampler):
         norms = jnp.linalg.norm(a, axis=1) * jnp.linalg.norm(b, axis=1)
         cosine_similarity = dot_products / norms
         cosine_similarity = jnp.clip(cosine_similarity, -1.0, 1.0)
-        angles = jnp.arccos(cosine_similarity)
-        return np.mean(angles)
+        #angles = jnp.arccos(cosine_similarity)
+        return np.mean(cosine_similarity)
 
     def _get_policy_differences(self, train_state, observations):
         assert self.selected_classes
