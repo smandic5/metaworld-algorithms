@@ -111,7 +111,7 @@ def main() -> None:
         training_config=GradientBasedMetaLearningTrainingConfig(
             meta_batch_size=meta_batch_size,
             evaluate_on_train=False,
-            total_steps=int(2_000_000 * num_tasks),
+            total_steps=int(10_000_000 * num_tasks),
             evaluation_frequency=args.evaluation_frequency,
         ),
         task_sampler=task_sampler,
