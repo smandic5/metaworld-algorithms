@@ -1,7 +1,7 @@
 #!/bin/bash 
-#SBATCH --job-name=meta-sampling 
+#SBATCH --job-name=meta_sampling 
 #SBATCH --partition=gpu_ampere
-#SBATCH --account=smandic
+#SBATCH --account=deepl
 #SBATCH --mail-type=BEGIN,END,FAIL 
 #SBATCH --mail-user=svma01@dfki.de 
 #SBATCH --time=0-12:00:00 
