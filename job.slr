@@ -12,5 +12,5 @@
 #SBATCH -D /mnt/beegfs/home/smandic/metaworld-algorithms
 #SBATCH --array=0-25
  
-singularity exec --home /mnt/beegfs/home/smandic/metaworld-algorithms --nv /mnt/beegfs/public/images/example.sif \ 
+singularity exec --home /mnt/beegfs/home/smandic/metaworld-algorithms --nv /mnt/beegfs/public/images/meta-sampling.sif \ 
     uv run python -m examples.meta_learning.maml_trpo_ml10 --index=$SLURM_ARRAY_TASK_ID --track
