@@ -15,15 +15,16 @@ dependencies = [
     "tyro>=0.8.11",
     "wandb>=0.27.0",
     "scipy>=1.15.2",
-    "jax[cuda13]==0.10.1",
+    "jax==0.10.1",
     "tensorboardx>=2.6.5",
     "tensorboard>=2.21.0",
 ]
 
 [project.optional-dependencies]
-cpu = ["jax>=0.10.0"]
-cuda13 = ["jax[cuda13]>=0.10.0"]
-tpu = ["jax[tpu]>=0.10.0"]
+cpu = ["jax==0.10.1"]
+cuda12 = ["jax[cuda12]==0.10.1"]
+cuda13 = ["jax[cuda13]==0.10.1"]
+tpu = ["jax[tpu]==0.10.1"]
 recording = [
     "imageio[ffmpeg]>=2.37.0",
     "pillow>=11.0.0",
@@ -39,9 +40,10 @@ test = [
 prerelease = "allow"
 conflicts = [
   [
-    { extra = "cpu" },
-    { extra = "cuda13" },
-    { extra = "tpu" },
+      { extra = "cpu" },
+      { extra = "cuda12" },
+      { extra = "cuda13" },
+      { extra = "tpu" },
   ],
 ]
 

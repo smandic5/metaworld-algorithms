@@ -15,7 +15,7 @@ From: python:3.12-slim
     rm -rf /var/lib/apt/lists/*
     rm -rf /opt/project/.venv
     cd /opt/project
-    uv sync --locked --all-groups --extra cuda13 --no-editable
+    uv sync --locked --all-groups --extra cuda12 --no-editable
     UV_NO_CACHE=1 UV_LINK_MODE=copy uv pip install --python /opt/project/.venv/bin/python --no-deps /opt/project
 
 %environment
